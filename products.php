@@ -591,6 +591,8 @@ if ($importOnlyNamed && trim($name) === '') { $skipped++; continue; }
         $views = (int)($a['views'] ?? 0);
         $orders = (int)($a['orders'] ?? 0);
         $shippingPrice = (float)($a['shipping_price'] ?? 0);
+        $freeDelivery = (int)($a['free_delivery'] ?? 0);
+        $freeDeliveryBadge = (int)($a['free_delivery_badge'] ?? 0);
         $addDate = $a['add_date'] ?? '';
         $lastEdit = $a['last_edit'] ?? '';
         $subDir = '';
@@ -620,6 +622,7 @@ $filename = $id.($safeName!==''?'-'.$safeName:'').'-'.$language.'.html';
             'variations_exists'=>$variationsExists,'variations'=>$variations,
             'weight'=>$weight,'weight_units'=>$weightUnits,'dimensions'=>$dimensions,
             'video'=>$video,'views'=>$views,'orders'=>$orders,'shipping_price'=>$shippingPrice,
+            'free_delivery'=>$freeDelivery,'free_delivery_badge'=>$freeDeliveryBadge,
             'add_date'=>$addDate,'last_edit'=>$lastEdit,
         ];
         if (!empty($a['images']) && is_array($a['images'])) {
@@ -1523,6 +1526,8 @@ $video = $meta['video'] ?? '';
 $views = (int)($meta['views'] ?? 0);
 $orders = (int)($meta['orders'] ?? 0);
 $shippingPrice = (float)($meta['shipping_price'] ?? 0);
+$freeDelivery = (int)($meta['free_delivery'] ?? 0);
+$freeDeliveryBadge = (int)($meta['free_delivery_badge'] ?? 0);
 $addDate = $meta['add_date'] ?? '';
 $lastEdit = $meta['last_edit'] ?? '';
 // Decode JSON-stored arrays/objects for API payload
@@ -1552,6 +1557,8 @@ if (isset($fixMap[$htmlFile])) {
         elseif ($_f === 'weight') $weight = (float)$_v;
         elseif ($_f === 'weight_units') $weightUnits = (int)$_v;
         elseif ($_f === 'shipping_price') $shippingPrice = (float)$_v;
+        elseif ($_f === 'free_delivery') $freeDelivery = (int)$_v;
+        elseif ($_f === 'free_delivery_badge') $freeDeliveryBadge = (int)$_v;
         elseif ($_f === 'status') $status = (int)$_v;
         elseif ($_f === 'datestamp') $datestampStr = $_v;
     }
@@ -1588,7 +1595,7 @@ $description_tab_1=extractContentBySeparator($html,3);
 $description_tab_2=extractContentBySeparator($html,4);
 $description_tab_3=extractContentBySeparator($html,5);
 $description_tab_4=extractContentBySeparator($html,6);
-$payload=['title'=>$title,'meta_title'=>$metaTitle,'meta_description'=>$metaDesc,'meta_keywords'=>$metaKeywords,'tags'=>$tags,'description'=>$description,'short_description'=>$shortDesc,'description_tab_1'=>$description_tab_1,'description_tab_2'=>$description_tab_2,'description_tab_3'=>$description_tab_3,'description_tab_4'=>$description_tab_4,'name'=>$slug,'slug'=>$slug,'slug_search'=>$slug,'language'=>$language,'status'=>$status,'datestamp'=>$datestamp,'schema'=>$schema,'priority'=>$priority,'view'=>$view,'settings_comments'=>$settingsComments,'settings_tags'=>$settingsTags,'comments'=>$comments,'settings_rating'=>$settingsRating,'show_tree'=>$showTree,'show_inlist'=>$showInlist,'show_period'=>$showPeriod,'rating'=>$rating,'stock_status'=>(int)$stockStatus,'price'=>$productPrice,'featured'=>((int)$productHit===1?true:false),'new'=>((int)$productNew===1?true:false),'reducedprice'=>((int)$productSale===1?true:false),'promotion'=>(int)$productSale,'regular_price'=>$productPriceOld,'sku'=>$productSku,'additional'=>$productAdditional,'currency'=>$productCurrency,'access'=>$access,'stock_quantity'=>$stockQuantity,'discount'=>$discount,'moq'=>$moq,'promotion_text'=>$promotionText,'promotion_expires'=>$promotionExpires,'bought_with'=>$boughtWith,'products_synonyms'=>$productsSynonyms,'producer'=>$producerArr,'images'=>$imagesArr,'type'=>$productType,'attributes'=>$attributesArr,'variations_exists'=>$variationsExists,'variations'=>$variationsArr,'weight'=>$weight,'weight_units'=>$weightUnits,'dimensions'=>$dimensionsArr,'video'=>$video,'views'=>$views,'orders'=>$orders,'shipping_price'=>$shippingPrice,'add_date'=>$addDate,'last_edit'=>$lastEdit];
+$payload=['title'=>$title,'meta_title'=>$metaTitle,'meta_description'=>$metaDesc,'meta_keywords'=>$metaKeywords,'tags'=>$tags,'description'=>$description,'short_description'=>$shortDesc,'description_tab_1'=>$description_tab_1,'description_tab_2'=>$description_tab_2,'description_tab_3'=>$description_tab_3,'description_tab_4'=>$description_tab_4,'name'=>$slug,'slug'=>$slug,'slug_search'=>$slug,'language'=>$language,'status'=>$status,'datestamp'=>$datestamp,'schema'=>$schema,'priority'=>$priority,'view'=>$view,'settings_comments'=>$settingsComments,'settings_tags'=>$settingsTags,'comments'=>$comments,'settings_rating'=>$settingsRating,'show_tree'=>$showTree,'show_inlist'=>$showInlist,'show_period'=>$showPeriod,'rating'=>$rating,'stock_status'=>(int)$stockStatus,'price'=>$productPrice,'featured'=>((int)$productHit===1?true:false),'new'=>((int)$productNew===1?true:false),'reducedprice'=>((int)$productSale===1?true:false),'promotion'=>(int)$productSale,'regular_price'=>$productPriceOld,'sku'=>$productSku,'additional'=>$productAdditional,'currency'=>$productCurrency,'access'=>$access,'stock_quantity'=>$stockQuantity,'discount'=>$discount,'moq'=>$moq,'promotion_text'=>$promotionText,'promotion_expires'=>$promotionExpires,'bought_with'=>$boughtWith,'products_synonyms'=>$productsSynonyms,'producer'=>$producerArr,'images'=>$imagesArr,'type'=>$productType,'attributes'=>$attributesArr,'variations_exists'=>$variationsExists,'variations'=>$variationsArr,'weight'=>$weight,'weight_units'=>$weightUnits,'dimensions'=>$dimensionsArr,'video'=>$video,'views'=>$views,'orders'=>$orders,'shipping_price'=>$shippingPrice,'free_delivery'=>$freeDelivery,'free_delivery_badge'=>$freeDeliveryBadge,'add_date'=>$addDate,'last_edit'=>$lastEdit];
 $doDelete = (isset($meta['delete']) && strtolower($meta['delete']) === 'true');
 if ($doDelete && $articleId > 0) { $payload['delete'] = true; $payload['id'] = $articleId; }
 if($expMode !== 'insert') $payload['update_exists'] = true;
