@@ -26,12 +26,41 @@ foreach ($allDomains as $styleDomain) {
 // Add new domain across all module config files
 if (!empty($_POST['new_domain'])) {
     $newDomain = bs_normalize_domain((string)$_POST['new_domain']);
+    $newKey = isset($_POST['new_domain_key']) ? bs_str($_POST['new_domain_key']) : '';
     if ($newDomain !== '') {
         foreach ($modules as $key => $desc) {
             $file = BS2_ROOT . '/' . $desc['config_file'];
-            ConfigStore::addDomainToFile($file, $newDomain, ModuleFactory::defaults($key));
+            $defaults = ModuleFactory::defaults($key);
+            if ($newKey !== '') $defaults['key'] = $newKey;
+            ConfigStore::addDomainToFile($file, $newDomain, $defaults);
+            if ($newKey !== '') {
+                $sites = ConfigStore::readSites($file);
+                if (!isset($sites[$newDomain]) || !is_array($sites[$newDomain])) $sites[$newDomain] = $defaults;
+                $sites[$newDomain]['key'] = $newKey;
+                ConfigStore::writeSites($file, $sites, basename($file));
+            }
         }
         header('Location: index.php?site=' . urlencode($newDomain));
+        exit;
+    }
+}
+
+// Set one full-access key for all sections of the selected site
+if (!empty($_POST['global_key_action'])) {
+    $gkDomain = bs_normalize_domain((string)($_POST['global_site'] ?? ''));
+    $gkKey = isset($_POST['global_key']) ? bs_str($_POST['global_key']) : '';
+    if ($gkDomain !== '' && $gkKey !== '') {
+        foreach ($modules as $key => $desc) {
+            $file = BS2_ROOT . '/' . $desc['config_file'];
+            $sites = ConfigStore::readSites($file);
+            if (!isset($sites[$gkDomain]) || !is_array($sites[$gkDomain])) {
+                $sites[$gkDomain] = ModuleFactory::defaults($key);
+            }
+            $sites[$gkDomain]['key'] = $gkKey;
+            ConfigStore::writeSites($file, $sites, basename($file));
+        }
+        file_put_contents($activeSiteFile, $gkDomain, LOCK_EX);
+        header('Location: index.php?site=' . urlencode($gkDomain) . '&global_key_saved=1');
         exit;
     }
 }

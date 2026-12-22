@@ -41,6 +41,9 @@ $aiSyncUrl = 'sync.php?site=' . urlencode($aiDomain);
 
   <div class="panel" style="text-align:center">
     <h3 data-i18n="site_selection">🎯 ВЫБОР САЙТА</h3>
+    <?php if (!empty($_GET['global_key_saved'])): ?>
+      <div class="success-msg">✓ Единый ключ полного доступа сохранён для всех разделов сайта.</div>
+    <?php endif; ?>
     <?php if (!empty($allDomains)): ?>
       <form method="get" action="index.php">
         <select name="site" class="site-select" data-index-switcher style="width:100%">
@@ -79,6 +82,22 @@ $aiSyncUrl = 'sync.php?site=' . urlencode($aiDomain);
     <summary>🤖 Инструкции для работы с AI</summary>
     <div class="ai-help-body">
     <p class="ai-lead">Ниже — что именно передать AI-агенту (или человеку), чтобы он получал и отправлял данные сайта <strong><?= e($aiDomain) ?></strong> через Commerce API на лету, а также как сделать то же самое через веб-интерфейс этого скрипта.</p>
+
+      <div class="ai-card">
+        <div class="ai-card-title">📄 Как ИИ-агенту править готовые локальные файлы</div>
+        <ul class="ai-steps" style="margin-bottom:8px">
+          <li>Каждая запись раздела хранится в отдельном HTML-файле. В начале файла идут мета-теги <code>&lt;meta name="..." content="..."&gt;</code> — это поля записи (<code>id</code>, <code>slug</code>, <code>language</code>, <code>status</code>, SEO и другие). Их нельзя удалять и переименовывать.</li>
+          <li>После мета-тегов идёт содержимое записи. В статьях и других материалах используются комментарии-разделители <code>&lt;!-- CONTENT SEPARATOR BELOW --&gt;</code> и <code>&lt;!-- MAIN CONTENT --&gt;</code>; текст после них — HTML-контент, который нужно редактировать, сохраняя разметку.</li>
+          <li>Для удаления записи добавьте <code>&lt;meta name="delete" content="true"&gt;</code> и сохраните <code>id</code>. CSS-файл <code>style.css</code> содержит обычный CSS без HTML-обёрток.</li>
+          <li>Задача ИИ: сохранять кодировку UTF-8, не удалять мета-теги и разделители, менять только нужные поля или контент и возвращать файл целиком в исходном формате.</li>
+        </ul>
+        <pre><code>&lt;meta name="title" content="..." /&gt;
+&lt;meta name="slug" content="..." /&gt;
+&lt;!-- CONTENT SEPARATOR BELOW --&gt;
+...текст статьи...
+&lt;!-- MAIN CONTENT --&gt;
+...</code></pre>
+      </div>
 
     <details class="ai-section ai-subdetails">
       <summary>1. Вариант через веб-интерфейс скрипта (без агента)</summary>
@@ -243,39 +262,47 @@ Base URL: https://DOMAIN/api/commerce/
 
   <div class="panel">
     <h3><span data-i18n="connected_sites">🔗 Подключенные сайты</span> <span data-i18n="domains_label">(домены)</span></h3>
+    <?php if (empty($allDomains)): ?>
+      <p class="muted" data-i18n="no_sites">Нет настроенных сайтов</p>
+    <?php else: ?>
     <div class="sites-grid">
-      <?php foreach ($modules as $key => $desc):
-        $sites = $moduleSites[$key] ?? [];
-      ?>
-      <div class="site-group" style="--accent:<?= e($desc['color'] ?? '#00d4ff') ?>">
-        <h4><?= e($desc['icon'] ?? '') ?> <span data-i18n="mod_<?= e($key) ?>_title"><?= e($key) ?></span></h4>
-        <?php if (empty($sites)): ?>
-          <p class="muted" data-i18n="no_sites">Нет настроенных сайтов</p>
-        <?php else: ?>
-          <ul class="site-list">
-            <?php foreach ($sites as $domain => $cfg): ?>
-            <li>
-              <a class="domain" href="system/<?= e($desc['route']) ?>?site=<?= urlencode((string)$domain) ?>"><?= e($domain) ?></a>
-              <span class="key-status <?= empty($cfg['key']) ? 'missing' : 'ok' ?>">
-                <?= empty($cfg['key']) ? '<span data-i18n="no_key">✕ нет ключа</span>' : '<span data-i18n="has_key">✓ ключ есть</span>' ?>
-              </span>
-              <form method="post" action="index.php" style="display:inline">
-                <input type="hidden" name="delete_domain" value="<?= e($domain) ?>">
-                <button type="submit" class="key-delete" data-confirm-delete title="Удалить">✕</button>
-              </form>
-            </li>
-            <?php endforeach; ?>
-          </ul>
-        <?php endif; ?>
+      <?php foreach ($allDomains as $siteDomain): $siteDomain = (string)$siteDomain; ?>
+      <div class="site-group" style="--accent:#00d4ff">
+        <h4 style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <span>🌐 <a class="domain" href="index.php?site=<?= urlencode($siteDomain) ?>" style="font-size:13px"><?= e($siteDomain) ?></a></span>
+          <span style="display:inline-flex;gap:6px;align-items:center">
+            <button type="button" class="btn btn-sm" data-global-key-site="<?= e($siteDomain) ?>" title="Указать единый ключ полного доступа для всех разделов сайта" style="padding:3px 8px;font-size:11px">🔑 Единый ключ</button>
+            <form method="post" action="index.php" style="display:inline">
+              <input type="hidden" name="delete_domain" value="<?= e($siteDomain) ?>">
+              <button type="submit" class="key-delete" data-confirm-delete title="Удалить">✕</button>
+            </form>
+          </span>
+        </h4>
+        <ul class="site-list">
+          <?php foreach ($modules as $key => $desc):
+            $sites = $moduleSites[$key] ?? [];
+            if (!isset($sites[$siteDomain])) continue;
+            $cfg = $sites[$siteDomain];
+          ?>
+          <li>
+            <a class="domain" href="system/<?= e($desc['route']) ?>?site=<?= urlencode($siteDomain) ?>" style="font-family:inherit;display:inline-flex;align-items:center;gap:6px;word-break:normal"><?= e($desc['icon'] ?? '') ?> <span data-i18n="mod_<?= e($key) ?>_title"><?= e($key) ?></span></a>
+            <span class="key-status <?= empty($cfg['key']) ? 'missing' : 'ok' ?>">
+              <?= empty($cfg['key']) ? '<span data-i18n="no_key">✕ нет ключа</span>' : '<span data-i18n="has_key">✓ ключ есть</span>' ?>
+            </span>
+          </li>
+          <?php endforeach; ?>
+        </ul>
       </div>
       <?php endforeach; ?>
     </div>
+    <?php endif; ?>
   </div>
 
   <div class="panel" style="text-align:center">
     <h3>➕ <span data-i18n="add_site">Добавить сайт</span></h3>
     <form method="post" action="index.php" class="add-site-form">
       <input type="text" name="new_domain" placeholder="site.com или https://site.com" required>
+      <input type="text" name="new_domain_key" placeholder="API-ключ полного доступа (необязательно)" autocomplete="off">
       <button type="submit" class="btn btn-primary">➕ <span data-i18n="add_site">Добавить сайт</span></button>
     </form>
   </div>
@@ -285,6 +312,27 @@ Base URL: https://DOMAIN/api/commerce/
     &nbsp;|&nbsp; <a href="https://boostore.pro/ru/docs/api-integration/#hotengine-CommerceAPI" target="_blank" data-i18n="api_docs">API Docs</a>
   </div>
 </div>
+<script>
+document.querySelectorAll('[data-global-key-site]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var domain = btn.getAttribute('data-global-key-site');
+    var key = prompt('Введите API-ключ полного доступа для сайта ' + domain);
+    if (!key) return;
+    var form = document.createElement('form');
+    form.method = 'post';
+    form.action = 'index.php';
+    [['global_key_action', '1'], ['global_site', domain], ['global_key', key.trim()]].forEach(function (pair) {
+      var inp = document.createElement('input');
+      inp.type = 'hidden';
+      inp.name = pair[0];
+      inp.value = pair[1];
+      form.appendChild(inp);
+    });
+    document.body.appendChild(form);
+    form.submit();
+  });
+});
+</script>
 <script>
 window.BS_I18N = <?= $i18nJson ?>;
 window.BS_MODULE_LABELS = {};
