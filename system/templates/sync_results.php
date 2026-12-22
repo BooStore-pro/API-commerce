@@ -27,6 +27,10 @@ $titleKey = $isImport ? 'sync_results_import' : 'sync_results_export';
           <option value="ru" data-i18n="lang_ru">Русский</option>
           <option value="en" data-i18n="lang_en">English</option>
           <option value="ua" data-i18n="lang_ua">Українська</option>
+          <option value="pl" data-i18n="lang_pl">Polski</option>
+          <option value="de" data-i18n="lang_de">Deutsch</option>
+          <option value="fr" data-i18n="lang_fr">Français</option>
+          <option value="es" data-i18n="lang_es">Español</option>
         </select>
       </div>
     </div>

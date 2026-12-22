@@ -40,6 +40,15 @@ class StylesModule extends BaseModule
             return;
         }
         if ($action === 'update') {
+            if (!isset($_GET['confirm'])) {
+                $this->showCssExportConfirm();
+                return;
+            }
+            $files = isset($_GET['files']) && is_array($_GET['files']) ? array_map('strval', $_GET['files']) : [];
+            if (!in_array('style.css', $files, true)) {
+                $this->handleCssDashboard('', 'Файл style.css не выбран — отправка отменена.');
+                return;
+            }
             $this->handleCssUpload();
             return;
         }
@@ -80,6 +89,24 @@ class StylesModule extends BaseModule
             'flashOk' => $flashOk,
             'flashError' => $flashError,
             'backUrl' => '../index.php',
+        ]);
+    }
+
+    protected function showCssExportConfirm(): void
+    {
+        $path = $this->cssPath();
+        if (!is_file($path)) {
+            $this->handleCssDashboard('', 'Файл ' . $this->site . '/style.css не найден. Сначала скачайте CSS с сайта.');
+            return;
+        }
+        $this->render('styles_export_confirm', [
+            'pageTitle' => $this->labels()['ru']['title'],
+            'crumbs' => $this->crumbs('dashboard'),
+            'site' => $this->site,
+            'relPath' => $this->site . '/style.css',
+            'cssSize' => filesize($path),
+            'cssModified' => date('Y-m-d H:i:s', filemtime($path)),
+            'backUrl' => '?site=' . urlencode($this->site),
         ]);
     }
 

@@ -1,6 +1,3 @@
-# API-commerce
-Boostore.pro — Management Scripts
-==================================
 # Boostore.pro AI Manager v2 — API Import / Export Web Interface
 
 These PHP scripts provide a web interface and a unified workflow for importing (**downloading**) and exporting (**uploading**) data from a **Boostore.pro** site through the **Commerce API**. They can be placed in any folder name on a PHP 7.4+ server with cURL (OpenServer, XAMPP, Apache, Nginx + PHP-FPM, etc.).
@@ -138,4 +135,3 @@ CSS is included in **All data**: full download saves `<domain>/style.css`, full 
 - Do not publish API keys in public places; use only the minimum required key type.
 - Use a protected channel when passing a key to an AI agent.
 - API access is limited to the current site; mass operations respect API limits (`per_page` up to 2000, batches up to 3000/5000 records, CSS up to 655,350 characters, images up to 15 MB) and rate limits (`429` on excess).
-
