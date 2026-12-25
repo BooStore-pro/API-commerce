@@ -75,11 +75,6 @@ class BlocksModule extends BaseModule
         ];
     }
 
-    protected function shouldSkipExportFile(array $meta, string $file): bool
-    {
-        return in_array(strtolower((string)($meta['slug'] ?? '')), ['llm', 'webmanifest', 'robots'], true);
-    }
-
     protected function exportPayload(string $html, array $meta, array $ctx): ?array
     {
         $title = (string)($meta['title'] ?? '');
