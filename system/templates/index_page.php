@@ -35,6 +35,7 @@ $aiSyncUrl = 'sync.php?site=' . urlencode($aiDomain);
         <option value="de" data-i18n="lang_de">Deutsch</option>
         <option value="fr" data-i18n="lang_fr">Français</option>
         <option value="es" data-i18n="lang_es">Español</option>
+        <option value="uz" data-i18n="lang_uz">O‘zbekcha</option>
       </select>
     </div>
   </div>
@@ -157,7 +158,7 @@ Content-Type: application/json
           <tr><td>Блоки/Меню</td><td><code>/blocks</code>, <code>/blocks/{id}</code>, <code>/blocks/slug/{slug}</code></td><td>name, title, language, description, position, show, show_on_page, script; <a href="https://boostore.pro/ru/docs/api-integration/#api-blocks" target="_blank">#api-blocks</a></td></tr>
           <tr><td>Отзывы/Комментарии</td><td><code>/comments</code>, <code>/comments/{id}</code>, <code>/comments?type=...&amp;page_type=...&amp;page_id=...</code></td><td>type, page_type, page_id, parent_id, author_name, author_email, rating, text, hide; <a href="https://boostore.pro/ru/docs/api-integration/#api-comments" target="_blank">#api-comments</a></td></tr>
           <tr><td>Заказы</td><td><code>/orders</code>, <code>/orders/{id}</code>, <code>/crm_orders/{id}</code></td><td><a href="https://boostore.pro/ru/docs/api-integration/#api-orders" target="_blank">#api-orders</a></td></tr>
-          <tr><td>Стили сайта (Design CSS)</td><td><code>/styles</code>, <code>/styles/css</code>, <code>/design/css</code></td><td>GET — JSON с CSS; GET <code>/styles/css</code> — скачать готовый файл <code>style-{site_id}.css</code>; PUT/POST — загрузить CSS (сырой <code>text/css</code> или JSON <code>{"css":"..."}</code>); DELETE — очистить пользовательский CSS; <a href="https://boostore.pro/ru/docs/api-integration/#api-styles" target="_blank">#api-styles</a></td></tr>
+          <tr><td>Стили сайта (Design CSS)</td><td><code>/styles</code>, <code>/styles/css</code>, <code>/design/css</code></td><td>GET — JSON с CSS; GET <code>/styles/css</code> — скачать готовый файл <code>style.css</code>; PUT/POST — загрузить CSS (сырой <code>text/css</code> или JSON <code>{"css":"..."}</code>); DELETE — очистить пользовательский CSS; <a href="https://boostore.pro/ru/docs/api-integration/#api-styles" target="_blank">#api-styles</a></td></tr>
         </table>
         <p class="ai-note">Документация: <a href="https://boostore.pro/ru/docs/api-integration/#hotengine-CommerceAPI" target="_blank">https://boostore.pro/ru/docs/api-integration/#hotengine-CommerceAPI</a></p>
       </div>
@@ -201,7 +202,7 @@ curl -X POST "<?= e($aiBase) ?>blog/categories" \
 
       <div class="ai-card" id="ai-styles">
         <div class="ai-card-title">🎨 CSS-стиль сайта: скачать и обновить из файла</div>
-        <pre><code># Скачать CSS стиля сайта файлом (style-{site_id}.css)
+        <pre><code># Скачать CSS стиля сайта файлом (style.css)
 curl -H "Authorization: Bearer ВАШ_КЛЮЧ" \
   "<?= e($aiBase) ?>styles/css" -o style.css
 

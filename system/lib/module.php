@@ -1055,7 +1055,7 @@ abstract class BaseModule
                     $slugSearch = (string)($br['slug_search'] ?? '');
                     if ($slugSearch !== '') {
                         $map[$slugSearch] = $br;
-                        $base = preg_replace('/-(en|ua|pl|ru)$/', '', $slugSearch);
+                        $base = preg_replace('/-(en|ua|pl|ru|uz)$/', '', $slugSearch);
                         if ($base !== $slugSearch) $map[$base] = $br;
                     }
                     $map['_pos_' . $pos] = $br;
@@ -1520,7 +1520,7 @@ abstract class BaseModule
                 $slugSearch = (string)($br['slug_search'] ?? '');
                 if ($slugSearch !== '') {
                     $map[$slugSearch] = $br;
-                    $base = preg_replace('/-(en|ua|pl|ru)$/', '', $slugSearch);
+                    $base = preg_replace('/-(en|ua|pl|ru|uz)$/', '', $slugSearch);
                     if ($base !== $slugSearch) $map[$base] = $br;
                 }
                 $map['_pos_' . $pos] = $br;

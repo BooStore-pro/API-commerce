@@ -109,7 +109,7 @@ function bs_safe_filename_part(string $value): string
 
 function bs_strip_lang_suffix(string $value): string
 {
-    return (string)preg_replace('/-(ua|pl|en|ru)$/i', '', $value);
+    return (string)preg_replace('/-(ua|pl|en|ru|uz)$/i', '', $value);
 }
 
 function bs_log_debug(array $data): void
@@ -143,12 +143,13 @@ function bs_lang_options(): array
         'it' => 'lang_it',
         'kk' => 'lang_kk',
         'be' => 'lang_be',
+        'uz' => 'lang_uz',
     ];
 }
 
 function bs_reference_langs(): array
 {
-    return ['be', 'de', 'en', 'es', 'fr', 'it', 'kk', 'pl', 'ru', 'ua'];
+    return [ 'be', 'de', 'en', 'es', 'fr', 'it', 'kk', 'pl', 'ru', 'ua','uz' ];
 }
 
 function bs_hidden_inputs(array $data, string $prefix = '', array $skip = []): string
